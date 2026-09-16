@@ -1,0 +1,18 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地工具与过程产物；.claude/skills 是入库的项目技能，其余为本地状态
+# 先取消全局 gitignore 对 .claude/ 的忽略，否则目录内的放行规则不生效
+!.claude/
+.claude/*
+!.claude/skills/
+.superpowers/
+
+# 本地部署配置（服务器地址等，不入库）
+.deploy.env
+
+# 翻译服务配置与缓存（含 API 密钥，不入库）
+env
+.translate-cache.json
+__pycache__/

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/ds/colors_and_type.css">
+<script src="assets/ds/_ds_bundle.js"></script>
+<script src="i18n.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+<style>
+  :root{
+    --font-sans:"Plus Jakarta Sans","Anuphan","Noto Sans SC","Noto Sans TC",ui-sans-serif,system-ui,sans-serif;
+    --font-display:"Plus Jakarta Sans","Anuphan","Noto Sans SC","Noto Sans TC",ui-sans-serif,system-ui,sans-serif;
+  }
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg-app);}
+  *{box-sizing:border-box;}
+  a{color:var(--brand-primary);text-decoration:none;}
+  a:hover{color:var(--brand-primary-ink);}
+  /* Thai stacks upper vowels + tone marks; Latin-tuned leading clips them. */
+  h1{line-height:1.22;}
+  h2{line-height:1.3;}
+  h3,h4{line-height:1.38;}
+  .noscroll::-webkit-scrollbar{display:none;}
+  @keyframes drovioPulse{0%,100%{opacity:.5;transform:scale(1);}50%{opacity:1;transform:scale(1.4);}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+</style>
+</helmet>
+
+<div style="font-family:var(--font-sans);color:var(--fg-1);background:var(--bg-app);overflow-x:hidden;">
+
+  <header style="position:fixed;top:0;left:0;right:0;z-index:70;background:rgba(255,248,240,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px);height:72px;display:flex;align-items:center;gap:10px;">
+      <a href="#top" style="display:flex;align-items:center;margin-right:auto;flex:0 0 auto;">
+        <img src="assets/logo.png" alt="Drovio" style="height:27px;width:auto;display:block;">
+      </a>
+      <div data-lang-menu="" style="position:relative;flex:0 0 auto;">
+        <button type="button" onClick="{{ toggleLang }}" style="display:flex;align-items:center;gap:6px;background:transparent;border:0;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--fg-1);cursor:pointer;" style-hover="color:var(--brand-primary)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          <span>{{ langShort }}</span>
+        </button>
+        <sc-if value="{{ langOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:calc(100% + 10px);right:0;min-width:180px;background:var(--bg-card);border:1px solid var(--border-1);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);padding:6px;display:flex;flex-direction:column;gap:2px;z-index:90;">
+            <sc-for list="{{ langs }}" as="l" hint-placeholder-count="0">
+              <button type="button" onClick="{{ l.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:transparent;border:0;border-radius:var(--radius-sm);padding:9px 10px;font-family:inherit;font-size:14px;text-align:left;cursor:pointer;color:{{ l.color }};font-weight:{{ l.weight }};" style-hover="background:var(--coral-50)">
+                <span>{{ l.label }}</span>
+                <sc-if value="{{ l.active }}" hint-placeholder-val="{{ false }}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                </sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <a href="order.html" style="display:inline-flex;align-items:center;gap:8px;background:var(--brand-primary);color:#fff;border-radius:var(--radius-pill);padding:11px 20px;font-size:13.5px;font-weight:700;flex:0 0 auto;text-decoration:none;transition:background var(--dur-2) var(--ease-out);" style-hover="background:var(--brand-primary-ink);color:#fff;text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+        <span>{{ t.cta.order }}</span>
+      </a>
+      <button type="button" onClick="{{ openMenu }}" aria-label="Menu" style="display:flex;align-items:center;gap:10px;background:var(--ink-600);color:#fff;border:0;border-radius:var(--radius-pill);padding:11px 18px 11px 20px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;flex:0 0 auto;transition:background var(--dur-2) var(--ease-out);" style-hover="background:var(--brand-primary)">
+        <span>{{ t.nav.menu }}</span>
+        <span style="display:flex;flex-direction:column;gap:3px;">
+          <span style="display:block;width:15px;height:1.5px;background:currentColor;"></span>
+          <span style="display:block;width:15px;height:1.5px;background:currentColor;"></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;z-index:90;background:var(--ink-700);display:flex;flex-direction:column;">
+      <div style="max-width:1440px;width:100%;margin:0 auto;padding:0 clamp(16px,3.4vw,44px);height:72px;display:flex;align-items:center;flex:0 0 auto;">
+        <img src="assets/logo_white.png" alt="Drovio" style="height:27px;width:auto;display:block;margin-right:auto;">
+        <button type="button" onClick="{{ closeMenu }}" aria-label="Close" style="display:flex;align-items:center;gap:10px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.24);border-radius:var(--radius-pill);padding:11px 18px;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;" style-hover="border-color:var(--brand-primary);color:var(--brand-primary)">
+          <span>{{ t.nav.close }}</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="noscroll" style="flex:1 1 auto;overflow-y:auto;max-width:1440px;width:100%;margin:0 auto;padding:clamp(16px,4vw,48px) clamp(16px,3.4vw,44px) clamp(32px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,4vw,48px);">
+        <nav style="display:flex;flex-direction:column;gap:clamp(4px,1vw,10px);">
+          <sc-for list="{{ menuLinks }}" as="m" hint-placeholder-count="5">
+            <a href="{{ m.href }}" onClick="{{ closeMenu }}" style="font-family:var(--font-display);font-size:clamp(30px,6vw,68px);font-weight:800;letter-spacing:-0.02em;line-height:1.24;color:#fff;width:fit-content;" style-hover="color:var(--brand-primary)">{{ m.label }}</a>
+          </sc-for>
+        </nav>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-top:clamp(16px,2vw,24px);border-top:1px solid rgba(255,255,255,.14);">
+          <a href="#contact" onClick="{{ closeMenu }}" style="display:inline-flex;align-items:center;gap:9px;background:var(--brand-primary);color:#fff;border-radius:var(--radius-pill);padding:14px 26px;font-size:16px;font-weight:700;" style-hover="background:var(--brand-primary-ink);color:#fff">
+            <span>{{ t.cta.apply }}</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+          <a href="order.html" style="display:inline-flex;align-items:center;gap:9px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:var(--radius-pill);padding:13px 24px;font-size:16px;font-weight:700;margin-right:auto;text-decoration:none;" style-hover="border-color:var(--brand-primary);color:var(--brand-primary);text-decoration:none">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>
+            <span>{{ t.cta.order }}</span>
+          </a>
+          <sc-for list="{{ langs }}" as="l" hint-placeholder-count="4">
+            <button type="button" onClick="{{ l.pick }}" style="background:{{ l.fbg }};border:1px solid {{ l.fbd }};border-radius:var(--radius-pill);padding:9px 16px;font-family:inherit;font-size:14px;font-weight:600;color:{{ l.fc }};cursor:pointer;" style-hover="border-color:var(--brand-primary)">{{ l.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <section id="top" style="position:relative;background:linear-gradient(180deg,var(--paper-50) 0%,var(--paper-100) 55%,var(--paper-200) 100%);overflow:hidden;padding-top:72px;">
+    <svg viewBox="0 0 1440 420" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:min(46%,380px);pointer-events:none;">
+      <path d="M0 250 C 220 160 380 330 620 268 C 860 206 1040 96 1440 190 L1440 420 L0 420 Z" fill="var(--teal-300)" opacity="0.16"></path>
+      <path d="M0 316 C 260 244 420 386 700 322 C 980 258 1180 200 1440 262 L1440 420 L0 420 Z" fill="var(--coral-300)" opacity="0.14"></path>
+      <circle cx="292" cy="214" r="7" fill="var(--teal-400)" opacity="0.22"></circle>
+      <circle cx="352" cy="186" r="4" fill="var(--teal-400)" opacity="0.18"></circle>
+      <circle cx="1094" cy="152" r="6" fill="var(--coral-400)" opacity="0.2"></circle>
+    </svg>
+    <div style="position:relative;max-width:1440px;margin:0 auto;padding:clamp(36px,5vw,72px) clamp(16px,3.4vw,44px) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:clamp(20px,3vw,48px);align-items:end;">
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);padding-bottom:clamp(40px,6vw,96px);">
+        <div style="display:inline-flex;align-items:center;gap:9px;margin-bottom:clamp(18px,2.4vw,28px);">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--brand-primary);animation:drovioPulse 2.6s var(--ease-in-out) infinite;"></span>
+          <span style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand-primary);">{{ t.hero.eyebrow }}</span>
+        </div>
+        <h1 style="font-family:var(--font-display);font-size:clamp(48px,8.4vw,116px);font-weight:800;letter-spacing:-0.035em;margin:0 0 clamp(18px,2.4vw,28px);color:var(--fg-1);text-wrap:balance;">{{ t.hero.title }}</h1>
+        <p style="font-size:clamp(16px,1.5vw,21px);line-height:1.6;color:var(--fg-2);margin:0 0 clamp(24px,3vw,36px);max-width:46ch;text-wrap:pretty;">{{ t.hero.sub }}</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;">
+          <a href="#contact" style="display:inline-flex;align-items:center;gap:10px;background:var(--brand-primary);color:var(--fg-on-brand);border-radius:var(--radius-pill);padding:16px 30px;font-size:16.5px;font-weight:700;box-shadow:var(--shadow-coral);transition:background var(--dur-2) var(--ease-out),transform var(--dur-1) var(--ease-out);" style-hover="background:var(--brand-primary-ink);color:#fff" style-active="transform:scale(.98)">
+            <span>{{ t.cta.apply }}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+          <span style="display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;letter-spacing:.05em;color:var(--fg-3);">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path></svg>
+            {{ t.hero.note }}
+          </span>
+        </div>
+      </div>
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease-out) .1s,transform .9s var(--ease-out) .1s;position:relative;display:flex;justify-content:center;align-items:flex-end;">
+        <img src="assets/kiosk_hero.png" alt="Drovio smart water kiosk" style="width:100%;max-width:clamp(300px,44vw,540px);height:auto;display:block;filter:drop-shadow(0 48px 64px rgba(26,26,46,.18));">
+        <sc-if value="{{ showTdsChip }}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute;left:0;bottom:clamp(48px,10vw,132px);background:var(--bg-card);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:14px 20px;display:flex;align-items:center;gap:14px;">
+            <div style="width:38px;height:38px;border-radius:var(--radius-sm);background:var(--teal-50);display:flex;align-items:center;justify-content:center;flex:0 0 auto;">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--brand-secondary)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"></path></svg>
+            </div>
+            <div>
+              <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin-bottom:3px;">{{ t.hero.chipLabel }}</div>
+              <div style="display:flex;align-items:baseline;gap:6px;">
+                <span style="font-family:var(--font-display);font-size:26px;font-weight:800;line-height:1;color:var(--brand-secondary);font-variant-numeric:tabular-nums;">16</span>
+                <span style="font-size:12px;font-weight:600;color:var(--fg-3);">ppm</span>
+                <span style="font-size:12px;font-weight:700;color:var(--status-success);margin-left:4px;">{{ t.hero.chipStatus }}</span>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </section>
+
+  <section id="business" style="scroll-margin-top:72px;background:var(--bg-app);padding:clamp(64px,9vw,140px) 0 0;">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px);">
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:clamp(20px,3vw,64px);align-items:end;margin-bottom:clamp(44px,6vw,92px);">
+        <div>
+          <div style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand-primary);margin-bottom:18px;">{{ t.biz.eyebrow }}</div>
+          <h2 style="font-family:var(--font-display);font-size:clamp(32px,4.6vw,66px);font-weight:800;letter-spacing:-0.03em;margin:0;color:var(--fg-1);text-wrap:balance;">{{ t.biz.title }}</h2>
+        </div>
+        <p style="font-size:clamp(16px,1.35vw,19px);line-height:1.7;color:var(--fg-2);margin:0;max-width:50ch;text-wrap:pretty;">{{ t.biz.lead }}</p>
+      </div>
+
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:clamp(28px,3.4vw,56px);">
+        <sc-for list="{{ t.biz.pillars }}" as="p" hint-placeholder-count="3">
+          <div style="border-top:2px solid var(--fg-1);padding-top:clamp(18px,2vw,26px);">
+            <div style="font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--brand-primary);letter-spacing:.08em;margin-bottom:clamp(16px,2vw,26px);">{{ p.n }}</div>
+            <h3 style="font-family:var(--font-display);font-size:clamp(21px,2vw,27px);font-weight:700;margin:0 0 12px;color:var(--fg-1);letter-spacing:-0.01em;">{{ p.t }}</h3>
+            <p style="font-size:15.5px;line-height:1.68;color:var(--fg-2);margin:0 0 clamp(18px,2vw,24px);max-width:38ch;text-wrap:pretty;">{{ p.d }}</p>
+            <div style="display:flex;align-items:baseline;gap:9px;">
+              <span style="font-family:var(--font-display);font-size:clamp(28px,3vw,38px);font-weight:800;line-height:1;letter-spacing:-0.02em;color:var(--brand-secondary);font-variant-numeric:tabular-nums;">{{ p.stat }}</span>
+              <span style="font-size:13.5px;color:var(--fg-3);max-width:20ch;line-height:1.4;">{{ p.statLabel }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out);position:relative;margin-top:clamp(56px,8vw,120px);">
+      <img src="assets/scene_convenience.png" alt="Drovio kiosk in a 24-hour convenience store" style="width:100%;height:clamp(320px,52vw,660px);object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,6,15,.72) 0%,rgba(6,6,15,.34) 46%,rgba(6,6,15,0) 78%);"></div>
+      <div style="position:absolute;inset:0;display:flex;align-items:flex-end;">
+        <div style="max-width:1440px;width:100%;margin:0 auto;padding:clamp(24px,4vw,64px) clamp(16px,3.4vw,44px);">
+          <p style="font-family:var(--font-display);font-size:clamp(19px,2.4vw,34px);font-weight:700;line-height:1.4;color:#fff;margin:0;max-width:22ch;text-wrap:balance;">{{ t.biz.bandTitle }}</p>
+          <p style="font-size:clamp(14px,1.15vw,16.5px);line-height:1.6;color:rgba(255,255,255,.72);margin:12px 0 0;max-width:44ch;text-wrap:pretty;">{{ t.biz.bandNote }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--ink-700);color:#fff;padding:clamp(56px,8vw,120px) 0;">
+      <div style="max-width:1440px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px);">
+        <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:clamp(20px,3vw,64px);align-items:end;margin-bottom:clamp(32px,4vw,60px);">
+          <div>
+            <div style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--coral-300);margin-bottom:18px;">{{ t.hw.eyebrow }}</div>
+            <h2 style="font-family:var(--font-display);font-size:clamp(30px,4vw,56px);font-weight:800;letter-spacing:-0.03em;margin:0;color:#fff;text-wrap:balance;">{{ t.hw.title }}</h2>
+          </div>
+          <p style="font-size:clamp(15px,1.25vw,18px);line-height:1.7;color:rgba(255,255,255,.62);margin:0;max-width:46ch;text-wrap:pretty;">{{ t.hw.sub }}</p>
+        </div>
+        <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out);">
+          <img src="assets/kiosk_bom.png" alt="Drovio Gen 2 exploded view" style="width:100%;height:auto;display:block;border-radius:var(--radius-xl);">
+        </div>
+        <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:clamp(20px,3vw,48px);margin-top:clamp(32px,4vw,60px);">
+          <sc-for list="{{ t.hw.specs }}" as="s" hint-placeholder-count="3">
+            <div style="border-top:1px solid rgba(255,255,255,.18);padding-top:18px;">
+              <div style="font-family:var(--font-display);font-size:clamp(28px,3.2vw,42px);font-weight:800;line-height:1.05;letter-spacing:-0.02em;color:#fff;font-variant-numeric:tabular-nums;margin-bottom:8px;">{{ s.v }}</div>
+              <div style="font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.58);text-wrap:pretty;">{{ s.l }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="partner" style="scroll-margin-top:72px;background:var(--coral-50);padding:clamp(64px,9vw,140px) 0;">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:clamp(32px,4.5vw,80px);align-items:center;">
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand-primary);margin-bottom:18px;">{{ t.partner.eyebrow }}</div>
+        <h2 style="font-family:var(--font-display);font-size:clamp(30px,4.2vw,58px);font-weight:800;letter-spacing:-0.03em;margin:0 0 18px;color:var(--fg-1);text-wrap:balance;">{{ t.partner.title }}</h2>
+        <p style="font-size:clamp(16px,1.3vw,19px);line-height:1.68;color:var(--fg-2);margin:0 0 clamp(28px,3.4vw,44px);max-width:44ch;text-wrap:pretty;">{{ t.partner.lead }}</p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:clamp(28px,4vw,64px);margin-bottom:clamp(28px,3.4vw,44px);">
+          <sc-for list="{{ t.partner.bigs }}" as="b" hint-placeholder-count="2">
+            <div>
+              <div style="font-family:var(--font-display);font-size:clamp(52px,7vw,96px);font-weight:800;line-height:.94;letter-spacing:-0.045em;color:var(--brand-primary);font-variant-numeric:tabular-nums;">{{ b.v }}</div>
+              <div style="font-size:14.5px;font-weight:600;color:var(--fg-2);margin-top:10px;">{{ b.l }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:clamp(28px,3.4vw,40px);">
+          <sc-for list="{{ t.partner.points }}" as="p" hint-placeholder-count="3">
+            <div style="display:flex;align-items:flex-start;gap:11px;font-size:15.5px;line-height:1.6;color:var(--fg-2);max-width:48ch;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:2px;"><path d="M20 6 9 17l-5-5"></path></svg>
+              <span>{{ p }}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <a href="#contact" style="display:inline-flex;align-items:center;gap:10px;background:var(--brand-primary);color:var(--fg-on-brand);border-radius:var(--radius-pill);padding:16px 30px;font-size:16.5px;font-weight:700;box-shadow:var(--shadow-coral);transition:background var(--dur-2) var(--ease-out),transform var(--dur-1) var(--ease-out);" style-hover="background:var(--brand-primary-ink);color:#fff" style-active="transform:scale(.98)">
+          <span>{{ t.cta.apply }}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        </a>
+      </div>
+
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease-out) .1s,transform .9s var(--ease-out) .1s;">
+        <div style="border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-lg);margin-bottom:clamp(16px,2vw,24px);">
+          <img src="assets/scene_office.png" alt="Drovio kiosk in an office lobby" style="width:100%;height:clamp(280px,36vw,520px);object-fit:cover;display:block;">
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <sc-for list="{{ t.partner.venues }}" as="v" hint-placeholder-count="5">
+            <span style="display:inline-flex;align-items:center;gap:8px;background:var(--bg-card);border-radius:var(--radius-pill);padding:9px 16px;font-size:14px;font-weight:600;color:var(--fg-2);box-shadow:var(--shadow-xs);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M6 22V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v18"></path><path d="M2 22h20"></path><path d="M10 6h1M14 6h1M10 10h1M14 10h1M10 14h1M14 14h1"></path><path d="M10 22v-4h4v4"></path></svg>
+              {{ v }}
+            </span>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" style="scroll-margin-top:72px;background:var(--bg-app);padding:clamp(64px,9vw,140px) 0 0;">
+    <div style="max-width:1100px;margin:0 auto clamp(48px,7vw,104px);padding:0 clamp(16px,3.4vw,44px);text-align:center;">
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand-primary);margin-bottom:20px;">{{ t.about.eyebrow }}</div>
+        <h2 style="font-family:var(--font-display);font-size:clamp(30px,4.4vw,62px);font-weight:800;letter-spacing:-0.03em;margin:0 0 clamp(24px,3vw,40px);color:var(--fg-1);text-wrap:balance;">{{ t.about.title }}</h2>
+        <p style="font-size:clamp(16px,1.4vw,20px);line-height:1.72;color:var(--fg-2);margin:0 auto 18px;max-width:62ch;text-wrap:pretty;">{{ t.about.p1 }}</p>
+        <p style="font-size:clamp(16px,1.4vw,20px);line-height:1.72;color:var(--fg-2);margin:0 auto;max-width:62ch;text-wrap:pretty;">{{ t.about.p2 }}</p>
+      </div>
+    </div>
+    <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out);position:relative;">
+      <img src="assets/service_van.png" alt="Drovio service van" style="width:100%;height:clamp(280px,44vw,600px);object-fit:cover;display:block;">
+      <div style="position:absolute;inset:0;background:linear-gradient(0deg,rgba(6,6,15,.6) 0%,rgba(6,6,15,.1) 46%,rgba(6,6,15,0) 74%);"></div>
+      <div style="position:absolute;inset:0;display:flex;align-items:flex-end;">
+        <div style="max-width:1440px;width:100%;margin:0 auto;padding:clamp(24px,4vw,64px) clamp(16px,3.4vw,44px);">
+          <p style="font-family:var(--font-display);font-size:clamp(24px,3.4vw,52px);font-weight:800;letter-spacing:-0.03em;line-height:1.24;color:#fff;margin:0;">{{ t.about.quote }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <sc-if value="{{ showFaq }}" hint-placeholder-val="{{ true }}">
+    <section id="faq" style="scroll-margin-top:72px;background:var(--bg-app);padding:clamp(64px,9vw,140px) 0;">
+      <div style="max-width:1000px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px);">
+        <h2 data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);font-family:var(--font-display);font-size:clamp(28px,3.6vw,48px);font-weight:800;letter-spacing:-0.03em;margin:0 0 clamp(28px,4vw,52px);color:var(--fg-1);text-wrap:balance;">{{ t.faq.title }}</h2>
+        <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);">
+          <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="4">
+            <div style="border-top:1px solid var(--border-1);">
+              <button type="button" onClick="{{ f.toggle }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:20px;background:transparent;border:0;padding:clamp(20px,2.4vw,28px) 0;font-family:var(--font-display);font-size:clamp(17px,1.6vw,22px);font-weight:700;color:var(--fg-1);text-align:left;cursor:pointer;line-height:1.44;" style-hover="color:var(--brand-primary)">
+                <span>{{ f.q }}</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto;transition:transform var(--dur-3) var(--ease-out);transform:rotate({{ f.rot }});"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+              </button>
+              <sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}">
+                <p style="margin:0;padding:0 0 clamp(22px,2.6vw,32px);font-size:16px;line-height:1.72;color:var(--fg-2);max-width:64ch;text-wrap:pretty;">{{ f.a }}</p>
+              </sc-if>
+            </div>
+          </sc-for>
+          <div style="border-top:1px solid var(--border-1);"></div>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <section id="contact" style="scroll-margin-top:72px;background:var(--paper-200);padding:clamp(64px,9vw,140px) 0;">
+    <div style="max-width:1240px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:clamp(32px,4.5vw,72px);align-items:start;">
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand-primary);margin-bottom:18px;">{{ t.contact.eyebrow }}</div>
+        <h2 style="font-family:var(--font-display);font-size:clamp(30px,4vw,56px);font-weight:800;letter-spacing:-0.03em;margin:0 0 18px;color:var(--fg-1);text-wrap:balance;">{{ t.contact.title }}</h2>
+        <p style="font-size:clamp(16px,1.3vw,19px);line-height:1.68;color:var(--fg-2);margin:0 0 clamp(28px,3.4vw,44px);max-width:38ch;text-wrap:pretty;">{{ t.contact.sub }}</p>
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <a href="mailto:contact@drovio.ai" style="display:flex;align-items:center;gap:14px;padding:16px 0;border-top:1px solid var(--border-2);color:var(--fg-1);" style-hover="color:var(--brand-primary);text-decoration:none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            <span style="font-size:12px;font-weight:600;color:var(--fg-3);letter-spacing:.05em;min-width:74px;">{{ t.contact.info.emailL }}</span>
+            <span style="font-size:16px;font-weight:700;">contact@drovio.ai</span>
+          </a>
+          <a href="tel:+66984382766" style="display:flex;align-items:center;gap:14px;padding:16px 0;border-top:1px solid var(--border-2);color:var(--fg-1);" style-hover="color:var(--brand-primary);text-decoration:none">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <span style="font-size:12px;font-weight:600;color:var(--fg-3);letter-spacing:.05em;min-width:74px;">{{ t.contact.info.phoneL }}</span>
+            <span style="font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;">+66 0984382766</span>
+          </a>
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 0;border-top:1px solid var(--border-2);border-bottom:1px solid var(--border-2);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M20 10c0 4.4-3.6 8-8 8-.9 0-1.8-.15-2.6-.42L5 19l1.2-3.4A7.9 7.9 0 0 1 4 10c0-4.4 3.6-8 8-8s8 3.6 8 8z"></path></svg>
+            <span style="font-size:12px;font-weight:600;color:var(--fg-3);letter-spacing:.05em;min-width:74px;">{{ t.contact.info.lineL }}</span>
+            <span style="font-size:16px;font-weight:700;">@069zyidr</span>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;padding:16px 0;border-bottom:1px solid var(--border-2);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:1px;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <span style="font-size:12px;font-weight:600;color:var(--fg-3);letter-spacing:.05em;min-width:74px;padding-top:2px;">{{ t.contact.addr.addrL }}</span>
+            <span style="font-size:15.5px;font-weight:600;line-height:1.5;color:var(--fg-1);max-width:30ch;text-wrap:pretty;">{{ t.contact.addr.addr }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div data-reveal="" style="opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease-out) .1s,transform .8s var(--ease-out) .1s;background:var(--bg-card);border-radius:var(--radius-xl);box-shadow:var(--shadow-lg);padding:clamp(24px,3vw,44px);">
+        <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:clamp(28px,5vw,64px) 0;">
+            <div style="width:64px;height:64px;border-radius:50%;background:var(--status-success-bg);display:flex;align-items:center;justify-content:center;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--status-success)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+            </div>
+            <h3 style="font-family:var(--font-display);font-size:22px;font-weight:700;margin:0;color:var(--fg-1);">{{ t.contact.successTitle }}</h3>
+            <p style="font-size:15.5px;line-height:1.6;color:var(--fg-2);margin:0;max-width:34ch;">{{ t.contact.successBody }}</p>
+            <button type="button" onClick="{{ resetForm }}" style="margin-top:6px;background:transparent;border:1.5px solid var(--border-2);border-radius:var(--radius-pill);padding:11px 22px;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--fg-2);cursor:pointer;" style-hover="border-color:var(--brand-primary);color:var(--brand-primary)">{{ t.contact.again }}</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+          <form onSubmit="{{ submitForm }}" style="display:flex;flex-direction:column;gap:18px;">
+            <label style="display:flex;flex-direction:column;gap:8px;">
+              <span style="font-size:13px;font-weight:700;color:var(--fg-2);">{{ t.contact.form.name }}</span>
+              <input type="text" name="name" required="" style="font-family:inherit;font-size:15.5px;color:var(--fg-1);background:var(--paper-50);border:1px solid var(--border-2);border-radius:var(--radius-sm);padding:13px 15px;outline:none;transition:border-color var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out);" style-focus="border-color:var(--brand-primary);box-shadow:0 0 0 4px var(--coral-50)">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:8px;">
+              <span style="font-size:13px;font-weight:700;color:var(--fg-2);">{{ t.contact.form.org }}</span>
+              <input type="text" name="org" style="font-family:inherit;font-size:15.5px;color:var(--fg-1);background:var(--paper-50);border:1px solid var(--border-2);border-radius:var(--radius-sm);padding:13px 15px;outline:none;transition:border-color var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out);" style-focus="border-color:var(--brand-primary);box-shadow:0 0 0 4px var(--coral-50)">
+            </label>
+            <div data-type-select="" style="display:flex;flex-direction:column;gap:8px;position:relative;">
+              <span style="font-size:13px;font-weight:700;color:var(--fg-2);">{{ t.contact.form.type }}</span>
+              <input type="hidden" name="type" value="{{ typeValue }}">
+              <button type="button" onClick="{{ toggleType }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;font-family:inherit;font-size:15.5px;font-weight:500;text-align:left;color:var(--fg-1);background:var(--paper-50);border:1px solid var(--border-2);border-radius:var(--radius-sm);padding:13px 15px;outline:none;cursor:pointer;transition:border-color var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out);" style-hover="border-color:var(--coral-300)" style-focus="border-color:var(--brand-primary);box-shadow:0 0 0 4px var(--coral-50)">
+                <span>{{ typeValue }}</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;transition:transform var(--dur-2) var(--ease-out);transform:rotate({{ typeRot }});"><path d="m6 9 6 6 6-6"></path></svg>
+              </button>
+              <sc-if value="{{ typeOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;top:100%;left:0;right:0;margin-top:8px;background:var(--bg-card);border:1px solid var(--border-1);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);padding:6px;display:flex;flex-direction:column;gap:2px;max-height:280px;overflow-y:auto;z-index:40;">
+                  <sc-for list="{{ typeOptions }}" as="o" hint-placeholder-count="0">
+                    <button type="button" onClick="{{ o.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:{{ o.bg }};border:0;border-radius:var(--radius-sm);padding:11px 12px;font-family:inherit;font-size:15px;font-weight:{{ o.weight }};color:{{ o.color }};text-align:left;cursor:pointer;" style-hover="background:var(--coral-50)">
+                      <span>{{ o.label }}</span>
+                      <sc-if value="{{ o.active }}" hint-placeholder-val="{{ false }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;"><path d="M20 6 9 17l-5-5"></path></svg>
+                      </sc-if>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:18px;">
+              <label style="display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:13px;font-weight:700;color:var(--fg-2);">{{ t.contact.form.phone }}</span>
+                <input type="tel" name="phone" required="" style="font-family:inherit;font-size:15.5px;color:var(--fg-1);background:var(--paper-50);border:1px solid var(--border-2);border-radius:var(--radius-sm);padding:13px 15px;outline:none;font-variant-numeric:tabular-nums;transition:border-color var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out);" style-focus="border-color:var(--brand-primary);box-shadow:0 0 0 4px var(--coral-50)">
+              </label>
+              <label style="display:flex;flex-direction:column;gap:8px;">
+                <span style="font-size:13px;font-weight:700;color:var(--fg-2);">{{ t.contact.form.email }}</span>
+                <input type="email" name="email" style="font-family:inherit;font-size:15.5px;color:var(--fg-1);background:var(--paper-50);border:1px solid var(--border-2);border-radius:var(--radius-sm);padding:13px 15px;outline:none;transition:border-color var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out);" style-focus="border-color:var(--brand-primary);box-shadow:0 0 0 4px var(--coral-50)">
+              </label>
+            </div>
+            <button type="submit" style="display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--brand-primary);color:var(--fg-on-brand);border:0;border-radius:var(--radius-pill);padding:16px 28px;font-family:inherit;font-size:16.5px;font-weight:700;cursor:pointer;box-shadow:var(--shadow-coral);transition:background var(--dur-2) var(--ease-out),transform var(--dur-1) var(--ease-out);" style-hover="background:var(--brand-primary-ink)" style-active="transform:scale(.98)">
+              <span>{{ t.contact.form.submit }}</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            </button>
+            <p style="font-size:12.5px;line-height:1.5;color:var(--fg-3);margin:0;text-align:center;">{{ t.contact.form.privacy }}</p>
+          </form>
+        </sc-if>
+      </div>
+    </div>
+  </section>
+
+  <footer style="background:var(--ink-700);color:#fff;padding:clamp(40px,4.6vw,64px) 0 0;">
+    <div style="max-width:1440px;margin:0 auto;padding:0 clamp(16px,3.4vw,44px);">
+      <div style="display:flex;flex-wrap:wrap;gap:24px clamp(32px,5vw,72px);align-items:center;justify-content:space-between;padding-bottom:clamp(28px,3.4vw,44px);">
+        <div style="flex:0 1 auto;min-width:0;">
+          <img src="assets/logo_white.png" alt="Drovio" style="height:30px;width:auto;display:block;">
+        </div>
+        <nav style="flex:0 1 auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;">
+          <sc-for list="{{ menuLinks }}" as="m" hint-placeholder-count="5">
+            <a href="{{ m.href }}" style="font-size:15.5px;font-weight:600;color:rgba(255,255,255,.72);" style-hover="color:var(--brand-primary)">{{ m.label }}</a>
+          </sc-for>
+        </nav>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,.12);padding:22px 0 32px;">
+        <span style="font-size:13px;color:rgba(255,255,255,.42);">{{ t.footer.rights }}</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;defaultLang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;th&quot;,&quot;en&quot;,&quot;zh&quot;,&quot;zt&quot;],&quot;default&quot;:&quot;zh&quot;,&quot;tsType&quot;:&quot;'th'|'en'|'zh'|'zt'&quot;,&quot;section&quot;:&quot;Content&quot;},&quot;showTdsChip&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Content&quot;},&quot;showFaq&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Content&quot;}}">
+// 文案全部来自 i18n.js（在 <helmet> 中加载），运营人员可单独编辑该文件。
+let DICT = {};
+let ORDER = ['th', 'en', 'zh', 'zt'];
+function loadCopy() {
+  const c = window.DrovioCopy;
+  if (!c || !c.languages) return false;
+  DICT = c.languages;
+  if (Array.isArray(c.order) && c.order.length) ORDER = c.order;
+  return true;
+}
+loadCopy();
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let saved = null;
+    try { saved = window.localStorage.getItem('drovio.lang'); } catch (e) { saved = null; }
+    const propLang = ORDER.includes(props && props.defaultLang) ? props.defaultLang : null;
+    // No saved choice and no tweak override -> follow order[0] in i18n.js.
+    this._langLocked = !!(ORDER.includes(saved) || propLang);
+    this.state = {
+      lang: ORDER.includes(saved) ? saved : (propLang || ORDER[0]),
+      langOpen: false,
+      menuOpen: false,
+      openFaq: -1,
+      sent: false,
+      typeOpen: false,
+      typeIdx: 0
+    };
+    this._onDocClick = this._onDocClick.bind(this);
+    this._onKey = this._onKey.bind(this);
+  }
+
+  componentDidMount() {
+    if (!loadCopy()) {
+      let tries = 0;
+      this._copyTimer = setInterval(() => {
+        tries += 1;
+        if (loadCopy() || tries > 120) {
+          clearInterval(this._copyTimer);
+          this._copyTimer = null;
+          if (!this._langLocked && ORDER[0]) this.setState({ lang: ORDER[0] });
+          else this.forceUpdate();
+        }
+      }, 50);
+    }
+    document.addEventListener('click', this._onDocClick, true);
+    document.addEventListener('keydown', this._onKey);
+    this._reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ('IntersectionObserver' in window && !this._reduced) {
+      this._io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) { this._show(en.target); this._io.unobserve(en.target); }
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    }
+    this._onScroll = () => {
+      if (this._raf) return;
+      this._raf = requestAnimationFrame(() => { this._raf = null; this._sweep(); });
+    };
+    window.addEventListener('scroll', this._onScroll, { passive: true });
+    window.addEventListener('resize', this._onScroll, { passive: true });
+    this._scan();
+    this._timer = setInterval(() => this._scan(), 400);
+    setTimeout(() => { clearInterval(this._timer); this._timer = null; this._scan(); }, 12000);
+    this._syncLangAttr();
+  }
+
+  componentDidUpdate() {
+    this._scan();
+    document.querySelectorAll('[data-shown]').forEach((el) => this._show(el));
+    this._syncLangAttr();
+    try { document.body.style.overflow = this.state.menuOpen ? 'hidden' : ''; } catch (e) {}
+  }
+
+  componentWillUnmount() {
+    document.removeEventListener('click', this._onDocClick, true);
+    document.removeEventListener('keydown', this._onKey);
+    window.removeEventListener('scroll', this._onScroll);
+    window.removeEventListener('resize', this._onScroll);
+    if (this._timer) clearInterval(this._timer);
+    if (this._copyTimer) clearInterval(this._copyTimer);
+    if (this._io) this._io.disconnect();
+    try { document.body.style.overflow = ''; } catch (e) {}
+  }
+
+  _syncLangAttr() {
+    try { document.documentElement.lang = DICT[this.state.lang].code; } catch (e) {}
+  }
+
+  _show(el) {
+    el.style.opacity = '1';
+    el.style.transform = 'none';
+    el.setAttribute('data-shown', '1');
+  }
+
+  _scan() {
+    document.querySelectorAll('[data-reveal]:not([data-obs])').forEach((el) => {
+      el.setAttribute('data-obs', '1');
+      if (!this._io) { this._show(el); return; }
+      this._io.observe(el);
+    });
+    this._sweep();
+  }
+
+  // Anything at or above the fold — including sections scrolled past on a
+  // restored position or a jump to the bottom — must never stay hidden.
+  _sweep() {
+    document.querySelectorAll('[data-reveal]:not([data-shown])').forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.94) {
+        this._show(el);
+        if (this._io) this._io.unobserve(el);
+      }
+    });
+  }
+
+  _onKey(e) {
+    if (e.key !== 'Escape') return;
+    if (this.state.menuOpen || this.state.langOpen || this.state.typeOpen) {
+      this.setState({ menuOpen: false, langOpen: false, typeOpen: false });
+    }
+  }
+
+  _onDocClick(e) {
+    const inside = e.target && e.target.closest ? e.target.closest.bind(e.target) : null;
+    if (this.state.langOpen && !(inside && inside('[data-lang-menu]'))) this.setState({ langOpen: false });
+    if (this.state.typeOpen && !(inside && inside('[data-type-select]'))) this.setState({ typeOpen: false });
+  }
+
+  renderVals() {
+    const lang = ORDER.includes(this.state.lang) ? this.state.lang : ORDER[0];
+    const t = DICT[lang];
+    if (!t) return { t: {}, langs: [], menuLinks: [], faqs: [] };
+
+    const langs = ORDER.map((code) => {
+      const active = code === lang;
+      return {
+        code,
+        label: DICT[code].label,
+        short: DICT[code].short,
+        active,
+        color: active ? 'var(--brand-primary)' : 'var(--fg-1)',
+        weight: active ? '700' : '500',
+        fbg: active ? 'rgba(255,90,54,.16)' : 'transparent',
+        fbd: active ? 'var(--brand-primary)' : 'rgba(255,255,255,.2)',
+        fc: active ? '#fff' : 'rgba(255,255,255,.72)',
+        pick: (e) => {
+          if (e && e.stopPropagation) e.stopPropagation();
+          try { window.localStorage.setItem('drovio.lang', code); } catch (err) {}
+          this.setState({ lang: code, langOpen: false });
+        }
+      };
+    });
+
+    const menuLinks = [
+      { href: '#business', label: t.nav.business },
+      { href: '#partner', label: t.nav.partner },
+      { href: '#about', label: t.nav.about },
+      { href: '#faq', label: t.nav.faq },
+      { href: '#contact', label: t.nav.contact }
+    ];
+
+    const faqs = t.faq.items.map((it, i) => ({
+      q: it.q,
+      a: it.a,
+      open: this.state.openFaq === i,
+      rot: this.state.openFaq === i ? '45deg' : '0deg',
+      toggle: () => this.setState((s) => ({ openFaq: s.openFaq === i ? -1 : i }))
+    }));
+
+    const typeList = (t.contact.form.types || []);
+    const typeIdx = Math.min(this.state.typeIdx, Math.max(0, typeList.length - 1));
+    const typeOptions = typeList.map((label, i) => ({
+      label,
+      active: i === typeIdx,
+      bg: i === typeIdx ? 'var(--coral-50)' : 'transparent',
+      color: i === typeIdx ? 'var(--brand-primary)' : 'var(--fg-1)',
+      weight: i === typeIdx ? '700' : '500',
+      pick: (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        this.setState({ typeIdx: i, typeOpen: false });
+      }
+    }));
+
+    return {
+      t,
+      langs,
+      typeOptions,
+      typeValue: typeList[typeIdx] || '',
+      typeOpen: this.state.typeOpen,
+      typeRot: this.state.typeOpen ? '180deg' : '0deg',
+      toggleType: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState((s) => ({ typeOpen: !s.typeOpen, langOpen: false })); },
+      langShort: t.short,
+      langOpen: this.state.langOpen,
+      toggleLang: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState((s) => ({ langOpen: !s.langOpen })); },
+      menuOpen: this.state.menuOpen,
+      openMenu: () => this.setState({ menuOpen: true, langOpen: false }),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      menuLinks,
+      faqs,
+      showFaq: this.props.showFaq !== false,
+      showTdsChip: this.props.showTdsChip !== false,
+      sent: this.state.sent,
+      notSent: !this.state.sent,
+      submitForm: (e) => { e.preventDefault(); this.setState({ sent: true }); },
+      resetForm: () => this.setState({ sent: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
