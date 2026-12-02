@@ -35,7 +35,7 @@ from concurrent.futures import ThreadPoolExecutor
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC_DIR = os.path.join(REPO_ROOT, 'site', 'legal')
 CACHE_PATH = os.path.join(REPO_ROOT, '.translate-cache.json')
-DOCS = ('privacy-policy', 'user-service-agreement')
+DOCS = ('privacy-policy', 'user-service-agreement', 'mobile-privacy-policy')
 SOURCE_LANG = 'zh'
 SEP = '<SEP>'
 SITE_BASE = 'https://drovio.ai/legal'
@@ -472,10 +472,10 @@ def main():
 
     for lang in targets:
         meta_texts = []
-        if lang in new_langs:
-            for doc in docs:
-                m = source_meta(doc)
-                meta_texts += [m['title'], m['description'], m['other_doc']]
+        for doc in docs:
+            target = os.path.join(DOC_DIR, lang, f'{doc}.html')
+            if not os.path.exists(target):
+                meta_texts.extend(source_meta(doc).values())
         translate_all(cfg, lang, texts + meta_texts, cache, not args.no_cache)
 
         out_dir = args.out_dir or os.path.join(DOC_DIR, lang)
